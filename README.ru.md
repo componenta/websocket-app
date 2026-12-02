@@ -8,7 +8,7 @@
 composer require componenta/websocket-app
 ```
 
-Пакет публикует `Componenta\App\WebSocket\ConfigProvider` через метаданные Composer и подключает `Componenta\WebSocket\ConfigProvider`.
+Требуются PHP `^8.5.13`, App 6, Config 4 и WebSocket Server 2. Componenta Composer discovery загружает провайдеры приложения и сервера по метаданным каждого пакета.
 
 ## Что регистрирует пакет
 
@@ -16,10 +16,9 @@ composer require componenta/websocket-app
 
 | Сервис или ключ конфигурации | Назначение |
 |---|---|
-| `App` | Сервис приложения для `Scope::WEBSOCKET`, зарегистрированный через `AppConfigKey::APPLICATIONS`. |
+| `App` | Запускает сервер для `Scope::WEBSOCKET` через `AppConfigKey::APPLICATIONS`. |
 | `WebSocketBootTargetAdapter` | Создает точку загрузки WebSocket-конфигурации. |
 | `WebSocketBootloader` | Загружает `config/websocket.php`, если файл существует. |
-| `App` | Запускает настроенное WebSocket-приложение сервера. |
 
 ## Файл конфигурации
 
@@ -32,7 +31,9 @@ use Componenta\App\WebSocket\Boot\Target\WebSocketBootTargetInterface;
 $app->application = App\WebSocket\ChatApplication::class;
 ```
 
-Значением может быть `WebSocketApplicationInterface`, id сервиса контейнера, `MessageRouterInterface` или callable.
+Значением может быть `WebSocketApplicationInterface`, id сервиса контейнера, `MessageRouterInterface` или callable. WebSocket App берёт приложение по умолчанию из контейнера и применяет `componenta.websocket.application`, если настройка задана. Загрузочный файл может переопределить приложение до запуска сервера. Это доверенный код приложения, который может обращаться к контейнеру через `$context`.
+
+При присваивании новое приложение сначала разрешается, затем заменяет прежнее. За протокол и завершение отвечает сервер. Исключение из `run()` сервера передаётся исполнителю приложения.
 
 ## Связанные пакеты
 

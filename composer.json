@@ -4,12 +4,12 @@
     "type": "library",
     "license": "MIT",
     "require": {
-        "php": "^8.4",
+        "php": "^8.5.13",
         "componenta/app": "^6.0.0",
-        "componenta/config": "^3.0.0",
+        "componenta/config": "^4.0.0",
         "componenta/path-resolver": "^1.0",
         "componenta/scope": "^1.0",
-        "componenta/websocket-server": "^1.1.0",
+        "componenta/websocket-server": "^2.0.0",
         "psr/container": "^2.0"
     },
     "require-dev": {

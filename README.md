@@ -8,7 +8,7 @@ Application integration for `componenta/websocket-server`. The package adds a We
 composer require componenta/websocket-app
 ```
 
-The package exposes `Componenta\App\WebSocket\ConfigProvider` through Composer metadata and includes `Componenta\WebSocket\ConfigProvider`.
+Requires PHP `^8.5.13`, App 6, Config 4, and WebSocket Server 2. Componenta Composer discovery loads the application and server config providers through each package's metadata.
 
 ## Registered Services
 
@@ -16,10 +16,9 @@ The package exposes `Componenta\App\WebSocket\ConfigProvider` through Composer m
 
 | Service or config key | Purpose |
 |---|---|
-| `App` | Application service registered for `Scope::WEBSOCKET` via `AppConfigKey::APPLICATIONS`. |
+| `App` | Runs the server for `Scope::WEBSOCKET` through `AppConfigKey::APPLICATIONS`. |
 | `WebSocketBootTargetAdapter` | Creates the boot target for WebSocket configuration. |
 | `WebSocketBootloader` | Loads `config/websocket.php` when it exists. |
-| `App` | Runs the configured WebSocket server application. |
 
 ## Configuration File
 
@@ -32,7 +31,9 @@ use Componenta\App\WebSocket\Boot\Target\WebSocketBootTargetInterface;
 $app->application = App\WebSocket\ChatApplication::class;
 ```
 
-The assigned value may be a `WebSocketApplicationInterface`, a container service id, a `MessageRouterInterface`, or a callable.
+The assigned value may be a `WebSocketApplicationInterface`, a container service id, a `MessageRouterInterface`, or a callable. WebSocket App starts with the default application service and applies a configured `componenta.websocket.application` if present. The optional boot file can override that choice before the server starts. The file is trusted application code and can use `$context` for container access.
+
+Each assignment resolves the new application before replacing the current one. The server owns protocol handling and shutdown. An exception thrown by the server's `run()` propagates to the application runner.
 
 ## Related Packages
 

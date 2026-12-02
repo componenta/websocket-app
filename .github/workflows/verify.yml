@@ -1,0 +1,51 @@
+name: Verify package
+
+on:
+  workflow_call:
+    inputs:
+      pinned-app-source:
+        description: Test the pinned App source with released dependencies.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP 8.5 / ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dependencies: [lowest, current]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - if: inputs.pinned-app-source
+        uses: actions/checkout@v7
+        with:
+          repository: componenta/app
+          ref: 0a77c0ce0e29d116ccb6a45033f95a2d1f496166
+          path: app-source
+          persist-credentials: false
+      - if: inputs.pinned-app-source
+        run: >-
+          composer config repositories.app
+          '{"type":"path","url":"app-source","options":{"symlink":false,"versions":{"componenta/app":"6.0.0"}}}'
+      - if: matrix.dependencies == 'lowest'
+        run: composer update --no-interaction --prefer-dist --prefer-stable --prefer-lowest
+      - if: matrix.dependencies == 'current'
+        run: composer update --no-interaction --prefer-dist
+      - run: composer check-platform-reqs
+      - run: composer audit --locked
+      - run: find src tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: composer test

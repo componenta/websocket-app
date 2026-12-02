@@ -6,6 +6,8 @@ namespace Componenta\App\WebSocket;
 
 use Componenta\App\AppInterface;
 use Componenta\Config\Config;
+use Componenta\Config\ContainerValue;
+use Componenta\Config\Exception\InvalidContainerValueException;
 use Componenta\WebSocket\Application\WebSocketApplicationInterface;
 use Componenta\WebSocket\Application\WebSocketApplicationResolverInterface;
 use Componenta\WebSocket\Config\ConfigKey;
@@ -40,15 +42,21 @@ final class App implements AppInterface
 
     /**
      * @throws ContainerExceptionInterface
+     * @throws InvalidContainerValueException
      * @throws NotFoundExceptionInterface
      */
     public static function createFromContainer(ContainerInterface $container): self
     {
         $config = $container->get(Config::class);
+        if (!$config instanceof Config) {
+            throw InvalidContainerValueException::forService(Config::class, Config::class, $config);
+        }
+
+        $services = $container instanceof ContainerValue ? $container : new ContainerValue($container, $config);
         $app = new self(
-            $container->get(WebSocketServerInterface::class),
-            $container->get(WebSocketApplicationResolverInterface::class),
-            $container->get(WebSocketApplicationInterface::class),
+            $services->get(WebSocketServerInterface::class, WebSocketServerInterface::class),
+            $services->get(WebSocketApplicationResolverInterface::class, WebSocketApplicationResolverInterface::class),
+            $services->get(WebSocketApplicationInterface::class, WebSocketApplicationInterface::class),
         );
         $application = $config->get(ConfigKey::APPLICATION, null);
 
