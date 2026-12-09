@@ -4,11 +4,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      pinned-app-source:
-        description: Test the pinned App source with released dependencies.
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -20,5 +15,3 @@ concurrency:
 jobs:
   test:
     uses: ./.github/workflows/verify.yml
-    with:
-      pinned-app-source: ${{ inputs.pinned-app-source == true }}
