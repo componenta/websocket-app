@@ -10,10 +10,12 @@ jobs:
   test:
     name: PHP 8.5 / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
+    env:
+      WEBSOCKET_SERVER_CANDIDATE: dfbcacb6d6e7f1599114a2e947bdceae7fd56f0a
     strategy:
       fail-fast: false
       matrix:
-        dependencies: [lowest, current]
+        dependencies: ${{ fromJSON(github.ref == 'refs/heads/refactor/shared-runtime-contracts' && '["lowest","current","candidate"]' || '["lowest","current"]') }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,6 +31,27 @@ jobs:
         run: composer update --no-interaction --prefer-dist --prefer-stable --prefer-lowest
       - if: matrix.dependencies == 'current'
         run: composer update --no-interaction --prefer-dist
+      - name: Check out the exact WebSocket Server candidate
+        if: matrix.dependencies == 'candidate'
+        uses: actions/checkout@v7
+        with:
+          repository: componenta/websocket-server
+          ref: ${{ env.WEBSOCKET_SERVER_CANDIDATE }}
+          path: .ci/websocket-server
+          persist-credentials: false
+      - name: Install and verify the WebSocket Server candidate
+        if: matrix.dependencies == 'candidate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C .ci/websocket-server rev-parse HEAD)" = "$WEBSOCKET_SERVER_CANDIDATE"
+          composer config --json repositories.candidate-server '{"type":"path","url":".ci/websocket-server","options":{"symlink":false,"reference":"auto","versions":{"componenta/websocket-server":"3.0.x-dev"}}}'
+          constraint="$(jq -er '.require["componenta/websocket-server"]' composer.json)"
+          composer require "componenta/websocket-server:${constraint}@dev" --no-update --no-interaction
+          composer update --no-interaction --prefer-dist
+          jq -e --arg sha "$WEBSOCKET_SERVER_CANDIDATE" \
+            'any(.packages[]; .name == "componenta/websocket-server" and .version == "3.0.x-dev" and .dist.type == "path" and .dist.reference == $sha)' \
+            composer.lock
       - run: composer check-platform-reqs
       - run: composer audit --locked
       - run: find src tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
