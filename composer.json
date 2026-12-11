@@ -9,7 +9,7 @@
         "componenta/config": "^4.0.0",
         "componenta/path-resolver": "^1.0",
         "componenta/scope": "^1.0",
-        "componenta/websocket-server": "^2.0.0",
+        "componenta/websocket-server": "^2.0.0 || ^3.0",
         "psr/container": "^2.0"
     },
     "require-dev": {
