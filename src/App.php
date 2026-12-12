@@ -46,9 +46,9 @@ final class App implements AppInterface
     public static function createFromContainer(ContainerValue $container): self
     {
         $app = new self(
-            $container->get(WebSocketServerInterface::class),
-            $container->get(WebSocketApplicationResolverInterface::class),
-            $container->get(WebSocketApplicationInterface::class),
+            $container->service(WebSocketServerInterface::class),
+            $container->service(WebSocketApplicationResolverInterface::class),
+            $container->service(WebSocketApplicationInterface::class),
         );
         $application = $container->config->get(ConfigKey::APPLICATION, null);
 

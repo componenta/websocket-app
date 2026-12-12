@@ -8,4 +8,4 @@ use Componenta\WebSocket\Application\WebSocketApplicationInterface;
 
 /** @var WebSocketBootTargetInterface $app */
 /** @var BootContext $context */
-$app->application = $context->container->get('test.webSocketApplication', WebSocketApplicationInterface::class);
+$app->application = $context->container->service('test.webSocketApplication', WebSocketApplicationInterface::class);

@@ -8,9 +8,11 @@
 composer require componenta/websocket-app
 ```
 
-Требуются PHP `^8.5.13`, App 6, Config 4 и WebSocket Server 2. Componenta Composer discovery загружает провайдеры приложения и сервера по метаданным каждого пакета.
+Требуются PHP `^8.5.13`, App 6, Config 4.1 и WebSocket Server 2. Componenta Composer discovery загружает провайдеры приложения и сервера по метаданным каждого пакета.
 
 ## Что регистрирует пакет
+
+`App::createFromContainer()` принимает `Componenta\Config\ContainerValue`. Для прямого вызова передайте `new ContainerValue($services, $config)`. Фабрика получает сервер, обработчик выбора приложения и приложение по умолчанию через `service()`, а настройку `ConfigKey::APPLICATION` читает из конфигурации.
 
 `ConfigProvider` регистрирует:
 

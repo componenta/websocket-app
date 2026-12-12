@@ -12,7 +12,7 @@ Requires PHP `^8.5.13`, App 6, Config 4.1, and WebSocket Server 2. Componenta Co
 
 ## Registered Services
 
-`App::createFromContainer()` takes `Componenta\Config\ContainerValue`. For direct construction, pass `new ContainerValue($services, $config)` with the PSR-11 container and the runtime configuration. The application reads `ConfigKey::APPLICATION` from that configuration.
+`App::createFromContainer()` takes `Componenta\Config\ContainerValue`. For direct construction, pass `new ContainerValue($services, $config)` with the PSR-11 container and the runtime configuration. The factory resolves the server, resolver and default application through `service()`. It reads `ConfigKey::APPLICATION` from the configuration.
 
 `ConfigProvider` registers:
 

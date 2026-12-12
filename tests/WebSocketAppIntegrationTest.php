@@ -107,7 +107,7 @@ describe('websocket app integration', function (): void {
             ]]],
         );
         $container = (new \Componenta\DI\ContainerFactory())->create($composition->config, $composition->dependencies);
-        $app = $container->get(\Componenta\App\AppFactoryInterface::class)->createApp(Scope::WEBSOCKET, $container);
+        $app = $container->service(\Componenta\App\AppFactoryInterface::class)->createApp(Scope::WEBSOCKET, $container);
         expect($app->run())->toBeNull()->and($server->application)->toBe($application);
     });
     it('wraps the websocket app in a narrow configuration adapter', function (): void {
