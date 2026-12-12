@@ -145,23 +145,22 @@ describe('websocket app integration', function (): void {
             ->and($adapter->supports(Scope::HTTP))->toBeFalse();
     });
 
-    it('creates the websocket app from its container contract', function (bool $wrapped): void {
+    it('creates the websocket app using the configuration carried by ContainerValue', function (): void {
         $server = new WebSocketAppTestServer();
         $application = new WebSocketAppTestApplication();
         $config = new Config([], new Environment(['APP_ENV' => 'development']));
         $container = new WebSocketAppTestContainer([
-            Config::class => $config,
             WebSocketServerInterface::class => $server,
             WebSocketApplicationResolverInterface::class => new WebSocketAppTestResolver(),
             WebSocketApplicationInterface::class => $application,
         ]);
 
-        $webSocketApp = App::createFromContainer($wrapped ? new ContainerValue($container, $config) : $container);
+        $webSocketApp = App::createFromContainer(new ContainerValue($container, $config));
         $webSocketApp->run();
 
         expect($webSocketApp)->toBeInstanceOf(App::class)
             ->and($server->application)->toBe($application);
-    })->with(['PSR container' => false, 'Config container value' => true]);
+    });
 
     it('applies the WebSocket boot file after resolving the configured application', function (): void {
         $server = new WebSocketAppTestServer();
@@ -171,19 +170,18 @@ describe('websocket app integration', function (): void {
         $config = new Config([ConfigKey::APPLICATION => $configured], new Environment([]));
         expect($config->get(ConfigKey::APPLICATION))->toBe($configured);
         $container = new WebSocketAppTestContainer([
-            Config::class => $config,
             WebSocketServerInterface::class => $server,
             WebSocketApplicationResolverInterface::class => new WebSocketAppTestResolver(),
             WebSocketApplicationInterface::class => $default,
             'test.webSocketApplication' => $fromScript,
         ]);
-        $app = App::createFromContainer($container);
+        $services = new ContainerValue($container, $config);
+        $app = App::createFromContainer($services);
         $app->run();
         expect($server->application)->toBe($configured);
 
         $paths = new PathResolver(__DIR__ . '/fixtures/boot-project');
         $target = (new WebSocketBootTargetAdapter())->create($app, Scope::WEBSOCKET);
-        $services = new ContainerValue($container, $config);
         $bootloader = new WebSocketBootloader($paths);
         $webSocket = new BootContext($services, Scope::WEBSOCKET, $target);
         expect($bootloader->supports($webSocket))->toBeTrue()
@@ -210,17 +208,16 @@ describe('websocket app integration', function (): void {
 
     it('reports the service id for an invalid WebSocket app binding', function (string $id): void {
         $services = [
-            Config::class => new Config([], new Environment([])),
             WebSocketServerInterface::class => new WebSocketAppTestServer(),
             WebSocketApplicationResolverInterface::class => new WebSocketAppTestResolver(),
             WebSocketApplicationInterface::class => new WebSocketAppTestApplication(),
         ];
         $services[$id] = new stdClass();
 
-        expect(fn () => App::createFromContainer(new WebSocketAppTestContainer($services)))
+        $container = new ContainerValue(new WebSocketAppTestContainer($services), new Config([], new Environment([])));
+        expect(fn () => App::createFromContainer($container))
             ->toThrow(InvalidContainerValueException::class, $id);
     })->with([
-        Config::class,
         WebSocketServerInterface::class,
         WebSocketApplicationResolverInterface::class,
         WebSocketApplicationInterface::class,

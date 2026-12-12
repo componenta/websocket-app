@@ -9,7 +9,7 @@ use Componenta\App\Scope;
 use Componenta\App\WebSocket\Boot\WebSocketBootTargetAdapter;
 use Componenta\App\WebSocket\Boot\WebSocketBootloader;
 use Componenta\Config\ConfigProvider as BaseConfigProvider;
-use Psr\Container\ContainerInterface;
+use Componenta\Config\ContainerValue;
 
 final class ConfigProvider extends BaseConfigProvider
 {
@@ -32,7 +32,7 @@ final class ConfigProvider extends BaseConfigProvider
     protected function getFactories(): array
     {
         return [
-            App::class => static fn(ContainerInterface $container): App
+            App::class => static fn(ContainerValue $container): App
                 => App::createFromContainer($container),
         ];
     }

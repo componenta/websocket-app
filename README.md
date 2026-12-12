@@ -8,9 +8,11 @@ Application integration for `componenta/websocket-server`. The package adds a We
 composer require componenta/websocket-app
 ```
 
-Requires PHP `^8.5.13`, App 6, Config 4, and WebSocket Server 2. Componenta Composer discovery loads the application and server config providers through each package's metadata.
+Requires PHP `^8.5.13`, App 6, Config 4.1, and WebSocket Server 2. Componenta Composer discovery loads the application and server config providers through each package's metadata.
 
 ## Registered Services
+
+`App::createFromContainer()` takes `Componenta\Config\ContainerValue`. For direct construction, pass `new ContainerValue($services, $config)` with the PSR-11 container and the runtime configuration. The application reads `ConfigKey::APPLICATION` from that configuration.
 
 `ConfigProvider` registers:
 

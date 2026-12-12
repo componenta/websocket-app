@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.5.13",
         "componenta/app": "^6.0.0",
-        "componenta/config": "^4.0.0",
+        "componenta/config": "^4.1",
         "componenta/path-resolver": "^1.0",
         "componenta/scope": "^1.0",
         "componenta/websocket-server": "^2.0.0 || ^3.0",
