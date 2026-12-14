@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dependencies: ${{ fromJSON(github.ref == 'refs/heads/refactor/shared-runtime-contracts' && '["lowest","current","candidate"]' || '["lowest","current"]') }}
+        dependencies: ${{ fromJSON(github.ref == 'refs/heads/refactor/shared-contracts-20261212' && '["lowest","current","candidate"]' || '["lowest","current"]') }}
     steps:
       - uses: actions/checkout@v7
         with:
