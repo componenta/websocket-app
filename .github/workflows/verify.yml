@@ -11,7 +11,7 @@ jobs:
     name: PHP 8.5 / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     env:
-      WEBSOCKET_SERVER_CANDIDATE: dfbcacb6d6e7f1599114a2e947bdceae7fd56f0a
+      WEBSOCKET_SERVER_CANDIDATE: 1f2ead136874fefbfe4569db45b41a910b883625
     strategy:
       fail-fast: false
       matrix:
@@ -30,7 +30,7 @@ jobs:
       - uses: componenta/skeleton/.github/actions/source-packages@2c0aa0e7f18ed503844073c6c363c11c7b0056c8
         with:
           packages: config
-          package-commit: 6fbdf331bb095c781bf94c9d052bbe91872efcfb
+          package-commit: dec6acd617214cdf23e7d06ca4d276aadc8b4ee8
       - if: matrix.dependencies == 'lowest'
         run: composer update --no-interaction --prefer-dist --prefer-stable --prefer-lowest
       - if: matrix.dependencies == 'current'
@@ -49,12 +49,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C .ci/websocket-server rev-parse HEAD)" = "$WEBSOCKET_SERVER_CANDIDATE"
-          composer config --json repositories.candidate-server '{"type":"path","url":".ci/websocket-server","options":{"symlink":false,"reference":"auto","versions":{"componenta/websocket-server":"3.0.x-dev"}}}'
+          composer config --json repositories.candidate-server '{"type":"path","url":".ci/websocket-server","options":{"symlink":false,"reference":"auto","versions":{"componenta/websocket-server":"2.0.x-dev"}}}'
           constraint="$(jq -er '.require["componenta/websocket-server"]' composer.json)"
           composer require "componenta/websocket-server:${constraint}@dev" --no-update --no-interaction
           composer update --no-interaction --prefer-dist
           jq -e --arg sha "$WEBSOCKET_SERVER_CANDIDATE" \
-            'any(.packages[]; .name == "componenta/websocket-server" and .version == "3.0.x-dev" and .dist.type == "path" and .dist.reference == $sha)' \
+            'any(.packages[]; .name == "componenta/websocket-server" and .version == "2.0.x-dev" and .dist.type == "path" and .dist.reference == $sha)' \
             composer.lock
       - run: composer check-platform-reqs
       - run: composer audit --locked

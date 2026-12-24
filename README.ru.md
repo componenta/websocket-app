@@ -33,7 +33,7 @@ use Componenta\App\WebSocket\Boot\Target\WebSocketBootTargetInterface;
 $app->application = App\WebSocket\ChatApplication::class;
 ```
 
-Значением может быть `WebSocketApplicationInterface`, id сервиса контейнера, `MessageRouterInterface` или callable. WebSocket App берёт приложение по умолчанию из контейнера и применяет `componenta.websocket.application`, если настройка задана. Загрузочный файл может переопределить приложение до запуска сервера. Это доверенный код приложения, который может обращаться к контейнеру через `$context`.
+Значением может быть `WebSocketApplicationInterface`, идентификатор сервиса контейнера, `MessageRouterInterface` или callable. WebSocket App берёт приложение по умолчанию из контейнера. Для выбора другого приложения задайте `Componenta\WebSocket\Config\ConfigKey::APPLICATION` (`componenta.websocket.application`). Загрузочный файл может переопределить приложение до запуска сервера. Это доверенный код приложения, который может обращаться к контейнеру через `$context`.
 
 При присваивании новое приложение сначала разрешается, затем заменяет прежнее. За протокол и завершение отвечает сервер. Исключение из `run()` сервера передаётся исполнителю приложения.
 

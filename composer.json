@@ -5,15 +5,15 @@
     "license": "MIT",
     "require": {
         "php": "^8.5.13",
-        "componenta/app": "^6.0.0",
+        "componenta/app": "^6.0.1",
         "componenta/config": "^4.1",
-        "componenta/path-resolver": "^1.0",
-        "componenta/scope": "^1.0",
-        "componenta/websocket-server": "^2.0.0 || ^3.0",
+        "componenta/path-resolver": "^1.0.2",
+        "componenta/scope": "^1.0.1",
+        "componenta/websocket-server": "^2.0.1",
         "psr/container": "^2.0"
     },
     "require-dev": {
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^4.0 || ^5.5"
     },
     "autoload": {
         "psr-4": {
@@ -32,7 +32,8 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "3.0.x-dev"
+            "dev-main": "3.0.x-dev",
+            "dev-dev": "3.0.x-dev"
         }
     },
     "scripts": {

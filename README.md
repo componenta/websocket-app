@@ -33,7 +33,7 @@ use Componenta\App\WebSocket\Boot\Target\WebSocketBootTargetInterface;
 $app->application = App\WebSocket\ChatApplication::class;
 ```
 
-The assigned value may be a `WebSocketApplicationInterface`, a container service id, a `MessageRouterInterface`, or a callable. WebSocket App starts with the default application service and applies a configured `componenta.websocket.application` if present. The optional boot file can override that choice before the server starts. The file is trusted application code and can use `$context` for container access.
+The assigned value may be a `WebSocketApplicationInterface`, a container service id, a `MessageRouterInterface`, or a callable. WebSocket App starts with the default application service. Set `Componenta\WebSocket\Config\ConfigKey::APPLICATION` (`componenta.websocket.application`) to select another application. The optional boot file can override that choice before the server starts. The file is trusted application code and can use `$context` for container access.
 
 Each assignment resolves the new application before replacing the current one. The server owns protocol handling and shutdown. An exception thrown by the server's `run()` propagates to the application runner.
 
