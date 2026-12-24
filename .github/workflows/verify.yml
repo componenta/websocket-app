@@ -11,7 +11,7 @@ jobs:
     name: PHP 8.5 / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     env:
-      WEBSOCKET_SERVER_CANDIDATE: 76ad7d0caa41eddcf62bb9cb824738dc238e5625
+      WEBSOCKET_SERVER_CANDIDATE: 88ce151e8bc0ce2d2bc9db271afaf37d9c18072a
     strategy:
       fail-fast: false
       matrix:
