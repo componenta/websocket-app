@@ -8,7 +8,7 @@ Application integration for `componenta/websocket-server`. The package adds a We
 composer require componenta/websocket-app
 ```
 
-Requires PHP `^8.5.13`, App 6, Config 4.1, and WebSocket Server 2. Componenta Composer discovery loads the application and server config providers through each package's metadata.
+Requires PHP `^8.5.13`, App 6, Config 4.1, and WebSocket Server `^2.1`. Componenta Composer discovery loads the application and server config providers through each package's metadata.
 
 ## Registered Services
 
@@ -39,7 +39,13 @@ Each assignment resolves the new application before replacing the current one. T
 
 ## Revolt
 
-The app uses the server's event-loop service. With a WebSocket Server version that provides `RevoltEventLoop`, install `revolt/event-loop` and set the Componenta DI alias from `EventLoopInterface` to `RevoltEventLoop`. The app uses that same loop when it starts the server. See the [server configuration](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+The app uses the server's event-loop service. Select is the default. To use the optional Revolt adapter, install `revolt/event-loop:^1.0.8` and set the Componenta DI alias from `EventLoopInterface` to `RevoltEventLoop`. The app uses that same loop when it starts the server. See the [server configuration](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+
+## Upgrading from 3.0
+
+Update the app and server together. Server 2.1 propagates listener, polling and scheduler failures to the caller of `run()` after cleanup. Normal stops still return `null`. Applications handling `WebSocketErrorPhase` should cover `LISTEN`, `SELECT` and `LOOP`.
+
+Run `composer test` with development dependencies to exercise the application providers and TCP heartbeat on both event loops. Revolt remains optional in production.
 
 ## Related Packages
 

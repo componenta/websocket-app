@@ -11,7 +11,7 @@ jobs:
     name: PHP 8.5 / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     env:
-      WEBSOCKET_SERVER_CANDIDATE: 75f2395b8109a74585ac784b4cbc56ba6c8dfe74
+      WEBSOCKET_SERVER_CANDIDATE: 8c098c21dd5739136dbd4fa7a597a5a3f010b7e3
     strategy:
       fail-fast: false
       matrix:
@@ -49,17 +49,14 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C .ci/websocket-server rev-parse HEAD)" = "$WEBSOCKET_SERVER_CANDIDATE"
-          composer config --json repositories.candidate-server '{"type":"path","url":".ci/websocket-server","options":{"symlink":false,"reference":"auto","versions":{"componenta/websocket-server":"2.0.x-dev"}}}'
+          composer config --json repositories.candidate-server '{"type":"path","url":".ci/websocket-server","options":{"symlink":false,"reference":"auto","versions":{"componenta/websocket-server":"2.1.x-dev"}}}'
           constraint="$(jq -er '.require["componenta/websocket-server"]' composer.json)"
           composer require "componenta/websocket-server:${constraint}@dev" --no-update --no-interaction
-          composer require --dev 'revolt/event-loop:^1.0' --no-update --no-interaction
           composer update --no-interaction --prefer-dist
           jq -e --arg sha "$WEBSOCKET_SERVER_CANDIDATE" \
-            'any(.packages[]; .name == "componenta/websocket-server" and .version == "2.0.x-dev" and .dist.type == "path" and .dist.reference == $sha)' \
+            'any(.packages[]; .name == "componenta/websocket-server" and .version == "2.1.x-dev" and .dist.type == "path" and .dist.reference == $sha)' \
             composer.lock
       - run: composer check-platform-reqs
       - run: composer audit --locked
       - run: find src tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-      - run: composer test
-      - if: matrix.dependencies == 'candidate'
-        run: vendor/bin/pest tests/ServerRuntime
+      - run: composer test -- --fail-on-deprecation
