@@ -39,7 +39,7 @@ Each assignment resolves the new application before replacing the current one. T
 
 ## Revolt
 
-The app uses the server's event-loop service. Select is the default. To use the optional Revolt adapter, install `revolt/event-loop:^1.0` and set the Componenta DI alias from `EventLoopInterface` to `RevoltEventLoop`. The app uses that same loop when it starts the server. See the [server configuration](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+The app uses the server's event-loop service. Select is the default. To use the optional Revolt adapter, install `revolt/event-loop:^1.0.8` and set the Componenta DI alias from `EventLoopInterface` to `RevoltEventLoop`. The app uses that same loop when it starts the server. See the [server configuration](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
 
 ## Upgrading from 3.0
 

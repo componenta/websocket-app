@@ -14,7 +14,7 @@
     },
     "require-dev": {
         "pestphp/pest": "^4.0 || ^5.5",
-        "revolt/event-loop": "^1.0"
+        "revolt/event-loop": "^1.0.8"
     },
     "autoload": {
         "psr-4": {

@@ -39,7 +39,7 @@ $app->application = App\WebSocket\ChatApplication::class;
 
 ## Revolt
 
-Приложение использует цикл событий сервера. По умолчанию выбран Select. Для подключения Revolt установите `revolt/event-loop:^1.0` и задайте в конфигурации Componenta алиас `EventLoopInterface` на `RevoltEventLoop`. Приложение запускает сервер с этим циклом. См. [настройку сервера](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+Приложение использует цикл событий сервера. По умолчанию выбран Select. Для подключения Revolt установите `revolt/event-loop:^1.0.8` и задайте в конфигурации Componenta алиас `EventLoopInterface` на `RevoltEventLoop`. Приложение запускает сервер с этим циклом. См. [настройку сервера](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
 
 ## Обновление с 3.0
 
