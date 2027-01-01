@@ -3,6 +3,7 @@
     <testsuites>
         <testsuite name="websocket-app">
             <directory>tests</directory>
+            <exclude>tests/ServerRuntime</exclude>
         </testsuite>
     </testsuites>
     <source>

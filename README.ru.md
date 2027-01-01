@@ -37,6 +37,10 @@ $app->application = App\WebSocket\ChatApplication::class;
 
 При присваивании новое приложение сначала разрешается, затем заменяет прежнее. За протокол и завершение отвечает сервер. Исключение из `run()` сервера передаётся исполнителю приложения.
 
+## Revolt
+
+Приложение использует цикл событий сервера. Для версии WebSocket Server с `RevoltEventLoop` установите `revolt/event-loop` и задайте в конфигурации Componenta алиас `EventLoopInterface` на `RevoltEventLoop`. Приложение запускает сервер с этим циклом. См. [настройку сервера](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+
 ## Связанные пакеты
 
 - [`componenta/websocket-server`](https://github.com/componenta/websocket-server/blob/main/README.ru.md) дает сервер, протокол, соединения, сокеты и контракты приложения.
