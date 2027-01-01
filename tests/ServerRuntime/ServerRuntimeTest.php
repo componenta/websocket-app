@@ -21,6 +21,8 @@ use Componenta\WebSocket\Protocol\Frame;
 use Componenta\WebSocket\Protocol\FrameCodec;
 use Componenta\WebSocket\Protocol\Message;
 use Componenta\WebSocket\Protocol\Opcode;
+use Componenta\WebSocket\Socket\SocketListenerFactoryInterface;
+use Componenta\WebSocket\Socket\SocketSelectorInterface;
 use Componenta\WebSocket\Socket\StreamSocket;
 
 function websocketRuntimeApp(array $settings, bool $revolt): array
@@ -57,7 +59,9 @@ it('delivers data after an exact reply to the server heartbeat', function (int $
     [$address, $port] = websocketRuntimeAddress();
     $received = [];
     $payload = $limit === 1 ? 'x' : 'ok';
-    $route = static function (ConnectionInterface $connection, Message $message) use (&$received): void {
+    $registered = false;
+    $route = static function (ConnectionInterface $connection, Message $message) use (&$received, &$registry, &$registered): void {
+        $registered = $registry->get($connection->id) === $connection;
         $received[] = $message->payload;
         $connection->close();
     };
@@ -70,6 +74,7 @@ it('delivers data after an exact reply to the server heartbeat', function (int $
         ConfigKey::SHUTDOWN_DRAIN_TIMEOUT_MS => 0,
     ], $revolt);
     expect($container->service(EventLoopInterface::class))->toBe($loop);
+    $registry = $container->service(ConnectionRegistryInterface::class);
 
     $trace = [];
     $client = null;
@@ -115,7 +120,8 @@ it('delivers data after an exact reply to the server heartbeat', function (int $
         $app->run();
         expect($trace)->toBe(['101', min(8, $limit), 1000])
             ->and($received)->toBe([$payload])
-            ->and(count($container->service(ConnectionRegistryInterface::class)))->toBe(0);
+            ->and($registered)->toBeTrue()
+            ->and(count($registry))->toBe(0);
     } finally {
         $deadline->cancel();
         $watcher?->cancel();
@@ -124,7 +130,9 @@ it('delivers data after an exact reply to the server heartbeat', function (int $
 })->with(['one byte' => 1, 'four bytes' => 4, 'seven bytes' => 7, 'eight bytes' => 8, 'default limit' => 1048576])
     ->with(['Select' => false, 'Revolt' => true]);
 
-it('returns from a normal stop and propagates the original fatal loop error after closing the listener', function (bool $revolt, bool $custom): void {
+it('propagates the original runtime failure through the application providers', function (
+    string $phase, bool $revolt, bool $custom,
+): void {
     [$address, $port] = websocketRuntimeAddress();
     $settings = [ConfigKey::PORT => $port, ConfigKey::SHUTDOWN_DRAIN_TIMEOUT_MS => 0];
     if ($custom) {
@@ -137,17 +145,33 @@ it('returns from a normal stop and propagates the original fatal loop error afte
         };
     }
 
-    [$app, $loop] = websocketRuntimeApp($settings, $revolt);
-    $loop->defer($loop->stop(...));
-    expect($app->run())->toBeNull();
+    $cause = new RuntimeException($phase . ' failed');
+    if ($phase !== 'loop') {
+        $listen = $phase === 'listen';
+        $contract = $listen ? SocketListenerFactoryInterface::class : SocketSelectorInterface::class;
+        $fault = $this->createStub($contract);
+        $fault->method($listen ? 'listen' : 'select')->willThrowException($cause);
+        $settings[DependencyKey::DEPENDENCIES] = [
+            DependencyKey::ALIASES => [$contract => 'fault'],
+            DependencyKey::SERVICES => ['fault' => $fault],
+        ];
+    }
 
-    $cause = new RuntimeException('worker task failed');
-    $loop->defer(static fn () => throw $cause);
+    [$app, $loop] = websocketRuntimeApp($settings, $revolt);
+    if ($phase === 'loop') {
+        $loop->defer($loop->stop(...));
+        expect($app->run())->toBeNull();
+        $loop->defer(static fn () => throw $cause);
+    }
+
+    $deadline = $loop->delay(2500, $loop->stop(...));
     $failure = null;
     try {
         $app->run();
     } catch (RuntimeException $error) {
         $failure = $error;
+    } finally {
+        $deadline->cancel();
     }
     expect($failure)->toBe($cause);
     $rebound = stream_socket_server('tcp://' . $address);
@@ -156,6 +180,12 @@ it('returns from a normal stop and propagates the original fatal loop error afte
     if ($custom) {
         expect($application->errors)->toHaveCount(1)
             ->and($application->errors[0]->error)->toBe($cause)
-            ->and($application->errors[0]->phase->value)->toBe('loop');
+            ->and($application->errors[0]->phase->value)->toBe($phase);
     }
-})->with(['Select' => false, 'Revolt' => true])->with(['default application' => false, 'custom application' => true]);
+})->with([
+    'Select listener' => ['listen', false],
+    'Revolt listener' => ['listen', true],
+    'Select poll' => ['select', false],
+    'Select deferred task' => ['loop', false],
+    'Revolt deferred task' => ['loop', true],
+])->with(['default application' => false, 'custom application' => true]);

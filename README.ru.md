@@ -8,7 +8,7 @@
 composer require componenta/websocket-app
 ```
 
-Требуются PHP `^8.5.13`, App 6, Config 4.1 и WebSocket Server 2. Componenta Composer discovery загружает провайдеры приложения и сервера по метаданным каждого пакета.
+Требуются PHP `^8.5.13`, App 6, Config 4.1 и WebSocket Server `^2.1`. Componenta Composer discovery загружает провайдеры приложения и сервера по метаданным каждого пакета.
 
 ## Что регистрирует пакет
 
@@ -39,7 +39,13 @@ $app->application = App\WebSocket\ChatApplication::class;
 
 ## Revolt
 
-Приложение использует цикл событий сервера. Для версии WebSocket Server с `RevoltEventLoop` установите `revolt/event-loop` и задайте в конфигурации Componenta алиас `EventLoopInterface` на `RevoltEventLoop`. Приложение запускает сервер с этим циклом. См. [настройку сервера](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+Приложение использует цикл событий сервера. По умолчанию выбран Select. Для подключения Revolt установите `revolt/event-loop:^1.0` и задайте в конфигурации Componenta алиас `EventLoopInterface` на `RevoltEventLoop`. Приложение запускает сервер с этим циклом. См. [настройку сервера](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+
+## Обновление с 3.0
+
+Обновляйте приложение и сервер вместе. Сервер 2.1 после очистки передаёт вызывающему коду исключения открытия слушателя, опроса сокетов и выполнения задач цикла. Штатная остановка по-прежнему возвращает `null`. В обработчиках `WebSocketErrorPhase` учитывайте фазы `LISTEN`, `SELECT` и `LOOP`.
+
+Команда `composer test` с зависимостями разработки проверяет провайдеры приложения и обмен Ping/Pong по TCP на обоих циклах. В рабочей среде Revolt остаётся необязательной зависимостью.
 
 ## Связанные пакеты
 
