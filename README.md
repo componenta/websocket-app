@@ -37,6 +37,10 @@ The assigned value may be a `WebSocketApplicationInterface`, a container service
 
 Each assignment resolves the new application before replacing the current one. The server owns protocol handling and shutdown. An exception thrown by the server's `run()` propagates to the application runner.
 
+## Revolt
+
+The app uses the server's event-loop service. With a WebSocket Server version that provides `RevoltEventLoop`, install `revolt/event-loop` and set the Componenta DI alias from `EventLoopInterface` to `RevoltEventLoop`. The app uses that same loop when it starts the server. See the [server configuration](https://github.com/componenta/websocket-server/blob/main/README.md#revolt-event-loop).
+
 ## Related Packages
 
 - [`componenta/websocket-server`](https://github.com/componenta/websocket-server/blob/main/README.md) provides the server, protocol, connection, socket, and application contracts.

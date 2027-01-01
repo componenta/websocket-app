@@ -11,11 +11,11 @@ jobs:
     name: PHP 8.5 / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     env:
-      WEBSOCKET_SERVER_CANDIDATE: 88ce151e8bc0ce2d2bc9db271afaf37d9c18072a
+      WEBSOCKET_SERVER_CANDIDATE: eb674c4a331152e9d153c1f4136ad4dbfc2f3b1e
     strategy:
       fail-fast: false
       matrix:
-        dependencies: ${{ fromJSON(github.ref == 'refs/heads/dev' && '["lowest","current","candidate"]' || '["lowest","current"]') }}
+        dependencies: [lowest, current, candidate]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -52,6 +52,7 @@ jobs:
           composer config --json repositories.candidate-server '{"type":"path","url":".ci/websocket-server","options":{"symlink":false,"reference":"auto","versions":{"componenta/websocket-server":"2.0.x-dev"}}}'
           constraint="$(jq -er '.require["componenta/websocket-server"]' composer.json)"
           composer require "componenta/websocket-server:${constraint}@dev" --no-update --no-interaction
+          composer require --dev 'revolt/event-loop:^1.0' --no-update --no-interaction
           composer update --no-interaction --prefer-dist
           jq -e --arg sha "$WEBSOCKET_SERVER_CANDIDATE" \
             'any(.packages[]; .name == "componenta/websocket-server" and .version == "2.0.x-dev" and .dist.type == "path" and .dist.reference == $sha)' \
@@ -60,3 +61,5 @@ jobs:
       - run: composer audit --locked
       - run: find src tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: composer test
+      - if: matrix.dependencies == 'candidate'
+        run: vendor/bin/pest tests/ServerRuntime
